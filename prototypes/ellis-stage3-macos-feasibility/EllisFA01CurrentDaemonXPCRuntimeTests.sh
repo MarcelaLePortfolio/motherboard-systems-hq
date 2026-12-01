@@ -255,6 +255,53 @@ PY
 
 plutil -lint "$TMP/LaunchAgent.plist"
 
+printf '\n=== TEMPORARY USER-DOMAIN XPC ACCEPTANCE TEST ===\n'
+
+launchctl bootstrap "gui/$(id -u)" "$TMP/LaunchAgent.plist"
+REGISTERED=1
+
+launchctl kickstart "gui/$(id -u)/$SERVICE"
+
+printf '\n=== AUTHORIZED CLIENT: FIRST PASS ===\n'
+"$TMP/AuthorizedClient" client
+
+printf '\n=== UNAUTHORIZED CLIENT: REJECTION ===\n'
+"$TMP/UnauthorizedClient" unauthorized-client
+
+printf '\n=== AUTHORIZED CLIENT: RECOVERY ===\n'
+"$TMP/AuthorizedClient" client
+
+printf '\n=== VERIFY CURRENT DAEMON ACTIVATION ===\n'
+grep -F 'FA01_VERIFIED_DAEMON_LISTENER_ACTIVATED' "$TMP/server.stdout"
+
+printf '\n=== TEMPORARY SERVICE CLEANUP ===\n'
+launchctl bootout "gui/$(id -u)/$SERVICE"
+REGISTERED=0
+
+if launchctl print "gui/$(id -u)/$SERVICE" >/dev/null 2>&1; then
+    printf 'FAIL: service remains registered\n' >&2
+    exit 1
+fi
+
+printf 'PASS: temporary service removed\n'
+
+printf '\n=== OPERATIONAL CHECKPOINT ===\n'
+printf '%s\n' \
+    'DISPOSABLE_FIXTURES=GENERATED' \
+    'CURRENT_DAEMON_TEMPORARY_COPY=COMPILED' \
+    'AUTHORIZED_CLIENT=ACCEPTED_TWICE' \
+    'UNAUTHORIZED_CLIENT=REJECTED' \
+    'MUTATION_REQUEST=DENIED' \
+    'CURRENT_DAEMON_LISTENER=ACTIVATED' \
+    'TEMPORARY_USER_DOMAIN_SERVICE=CLEANED_UP' \
+    'PRODUCTION_PROVISIONING=NOT_ATTEMPTED' \
+    'PRIVILEGED_OPERATIONS=NOT_ATTEMPTED' \
+    'MACOS_ENFORCED_TRUST_ISOLATION=INCOMPLETE' \
+    'FA01=OPEN' \
+    'CORRIDOR_17=OPEN'
+
+exit 0
+
 printf '\n=== PRE-REGISTRATION CHECKPOINT ===\n'
 
 printf '%s\n' \
