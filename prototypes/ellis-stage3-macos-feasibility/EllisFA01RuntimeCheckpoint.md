@@ -23,17 +23,27 @@
 - Static code-signing requirement verification passed for the authorized client and server.
 - Static code-signing requirement verification rejected the mismatched client and the authorized client tested against the server requirement.
 - Both expected static requirement failures produced explicit codesign requirement-mismatch diagnostics.
+- The installed Apple Foundation SDK documents that NSXPCListener rejects peers failing its configured code-signing requirement before consulting the listener delegate.
+- A disposable instrumented server was compiled and signed using the original server signing identity.
+- The instrumented server recorded one delegate entry after the first authorized-client request.
+- The unauthorized client reported rejection, and the delegate-entry count remained one.
+- A subsequent authorized-client request succeeded and increased the delegate-entry count to two.
+- The instrumented service remained running with one launch and no recorded exit.
+- Instrumented service cleanup was verified.
+- The instrumented test did not modify repository files.
 - Repository baseline and staging checks passed.
 - No production integration or deployment occurred.
 
 ## Evidence limitations
 
-- The positive-negative-positive sequence strengthens evidence for identity-based rejection but does not independently isolate the exact OS-level rejection cause.
 - Both clients used the same signing team but different signing identifiers.
 - The unauthorized-client implementation classifies XPC errors and connection invalidation as rejection; it does not distinguish all underlying causes.
-- The diagnostic log excerpt showed launchd service activity but did not expose an explicit code-signing requirement failure or identity-mismatch rejection.
-- Static codesign requirement checks demonstrate that the identities are distinguishable under the specified requirements; they do not independently prove the cause of runtime XPC rejection.
-- The exact OS-level runtime rejection cause therefore remains unverified.
+- The earlier unified-log excerpt showed launchd service activity but did not expose an explicit code-signing requirement failure.
+- Static codesign requirement checks demonstrate that the identities are distinguishable under the specified requirements.
+- The instrumented runtime test demonstrated authorized delegate entry, unauthorized rejection before delegate entry, and authorized recovery.
+- Together with the documented NSXPCListener contract, these observations provide strong evidence consistent with macOS-enforced pre-delegate identity rejection.
+- The test did not independently capture an explicit OS-generated identity-mismatch diagnostic.
+- The test did not perform a differential runtime control that changes only the listener's signing requirement.
 - Mutation denial was implemented in service logic, not demonstrated through OS-protected configuration.
 - Persistent configuration protection, unauthorized filesystem mutation resistance, restart behavior, and fail-closed identity handling remain unverified.
 - These results do not establish production readiness.
@@ -48,10 +58,10 @@ macOS-enforced trust isolation: INCOMPLETE
 
 ## Next investigation
 
-Use the verified static signing-requirement results as a control for a runtime diagnostic that distinguishes identity mismatch from generic XPC connection failure.
+Preserve the successful instrumented runtime result as evidence of pre-delegate rejection.
 
-Do not repeat the same broad unified-log query as proof of runtime enforcement.
+If stronger causal isolation is required, perform a differential runtime control that changes only the listener's code-signing requirement while preserving the client binary and service configuration.
 
-After runtime identity enforcement is established, investigate independently protected configuration, unauthorized mutation resistance, restart behavior, and fail-closed identity handling.
+Investigate independently protected configuration, unauthorized filesystem mutation resistance, restart behavior, and fail-closed identity handling.
 
 Do not advance governance gates based on this checkpoint alone.
