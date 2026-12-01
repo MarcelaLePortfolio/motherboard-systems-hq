@@ -16,6 +16,9 @@
 - The unauthorized client reported rejection between the two successful authorized-client executions.
 - All three controlled client executions returned exit code 0.
 - The server remained running after the negative control, with one launch and no recorded exit.
+- A subsequent diagnostic run repeated the positive-negative-positive sequence successfully.
+- The diagnostic server printed FA01_SERVER_LISTENER_ACTIVATED.
+- The diagnostic macOS unified-log query showed launchd spawning the disposable service.
 - Temporary launchd service cleanup was verified.
 - Repository baseline and staging checks passed.
 - No production integration or deployment occurred.
@@ -25,6 +28,8 @@
 - The positive-negative-positive sequence strengthens evidence for identity-based rejection but does not independently isolate the exact OS-level rejection cause.
 - Both clients used the same signing team but different signing identifiers.
 - The unauthorized-client implementation classifies XPC errors and connection invalidation as rejection; it does not distinguish all underlying causes.
+- The diagnostic log excerpt showed launchd service activity but did not expose an explicit code-signing requirement failure or identity-mismatch rejection.
+- The exact OS-level rejection cause therefore remains unverified.
 - Mutation denial was implemented in service logic, not demonstrated through OS-protected configuration.
 - Persistent configuration protection, unauthorized filesystem mutation resistance, restart behavior, and fail-closed identity handling remain unverified.
 - These results do not establish production readiness.
@@ -39,7 +44,9 @@ macOS-enforced trust isolation: INCOMPLETE
 
 ## Next investigation
 
-Isolate the OS-level code-signing rejection cause using a controlled diagnostic that distinguishes identity mismatch from generic connection failure.
+Do not repeat the same broad unified-log diagnostic as proof of code-signing enforcement.
+
+Identify a controlled diagnostic capable of distinguishing a code-signing identity mismatch from generic XPC connection invalidation. Establish a positive control that proves the diagnostic can detect the expected enforcement signal before relying on a negative result.
 
 After identity enforcement is established, investigate independently protected configuration, unauthorized mutation resistance, and fail-closed behavior.
 
