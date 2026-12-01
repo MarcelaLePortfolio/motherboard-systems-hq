@@ -1,0 +1,29 @@
+ELLIS STAGE 3 — CORRIDOR 17 — FA01
+REMAINING VERIFICATION INSPECTION
+
+BASELINE: de43e3ea2
+
+VERIFIED / COMPLETED:
+- Daemon compilation
+- Deterministic JSON canonicalization
+- Disposable cryptographic verification
+- Unprovisioned fail-closed startup
+- Unexpected argument rejection
+- Bundled plist validation
+
+NOT YET VERIFIED / COMPLETED:
+- Daemon-integrated positive-path verification
+- Independent trusted authority provisioning
+- OS-protected configuration
+- XPC client authentication and acceptance
+- launchd-managed execution
+
+GOVERNANCE:
+FA01=OPEN
+CORRIDOR_17=OPEN
+G4=OPEN
+G5=UNSATISFIED
+MACOS_ENFORCED_TRUST_ISOLATION=INCOMPLETE
+
+This report records previously established evidence boundaries.
+It does not establish new verification results or authorize implementation.
