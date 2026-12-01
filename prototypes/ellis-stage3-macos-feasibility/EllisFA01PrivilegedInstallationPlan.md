@@ -9,132 +9,189 @@ This document does not authorize privileged installation, daemon registration, a
 ## Verified Baseline
 
 - Repository branch: feature/support-source-references-runtime
-- Verified checkpoint: d432867f5
+- Packaging decision checkpoint: a3b3389a0
 - Signed XPC runtime feasibility: previously verified
 - ServiceManagement daemon API: compiled
-- Disposable app packaging: verified
+- Disposable application packaging: verified
 - Local Apple Development signing: verified
+- Developer ID Application signing identity: not found in the inspected keychain
 - Notarization: not performed
 - Privileged execution: not tested
 
-## Critical Filesystem Observation
+## Selected Packaging Model
 
-The inspected /Applications directory is owned by root:admin and has mode 775.
-
-Therefore, installing an application directly beneath /Applications does not, by itself, demonstrate resistance to modification by members of the admin group.
-
-The proposed test must verify the actual executable, configuration, and every relevant parent directory against the intended attacker capabilities.
-
-## Proposed Disposable Installation Layout
-
-All paths are proposed and must be verified absent before installation.
+The SMAppService bundled-LaunchDaemon model is selected for continued design and unprivileged feasibility work.
 
 Application bundle:
   /Applications/EllisFA01Feasibility.app
 
-Protected service executable:
-  /Library/PrivilegedHelperTools/com.ellis.fa01.feasibility
+Bundled daemon executable:
+  /Applications/EllisFA01Feasibility.app/Contents/MacOS/FA01DaemonProbe
 
-Protected configuration directory:
-  /Library/Application Support/EllisFA01Feasibility
-
-Protected configuration record:
-  /Library/Application Support/EllisFA01Feasibility/configuration.json
-
-Protected authority and digest pin:
-  /Library/Application Support/EllisFA01Feasibility/authority.json
+Bundled LaunchDaemon plist:
+  /Applications/EllisFA01Feasibility.app/Contents/Library/LaunchDaemons/com.ellis.fa01.feasibility.plist
 
 LaunchDaemon label:
   com.ellis.fa01.feasibility
 
-The application bundle is not automatically a protected execution boundary because of the observed /Applications permissions.
+The executable under /Library/PrivilegedHelperTools proposed in an earlier plan is superseded by the selected bundled model.
 
-The executable's final location, ownership, signature, parent-directory permissions, and launchd configuration must be verified before the proposed design can be accepted.
+Direct installation into /Library/LaunchDaemons is excluded from this model.
 
-The protected configuration directory must be root-owned and inaccessible for mutation by the unprivileged requesting client.
+Do not combine SMAppService registration with manual legacy LaunchDaemon installation.
 
-No configuration authority or digest pin may be accepted from an untrusted requesting client.
+## Critical Filesystem Observation
 
-## Packaging Decision Required
+The inspected /Applications directory is root:admin with mode 775.
 
-SMAppService requires a signed application bundle containing a LaunchDaemon plist and requires notarization for applications containing LaunchDaemons.
+The current user belongs to the admin group.
 
-Its registration and administrator-approval workflow must not be confused with direct legacy LaunchDaemon installation.
+Therefore, the parent directory alone does not demonstrate resistance to executable replacement by an administrator-group member.
 
-The existing disposable packaging probe does not establish that a separate executable under /Library/PrivilegedHelperTools is compatible with the proposed SMAppService bundle configuration.
+Before privileged testing, inspect and verify every relevant parent directory, application bundle component, executable, signature, ownership boundary, and applicable attacker capability.
 
-Choose and verify one supported packaging and installation model before attempting privileged testing.
+The intended unprivileged attacker must not be able to replace the daemon executable or authoritative configuration.
 
-Do not combine SMAppService registration with manually installed LaunchDaemon files without a separately reviewed justification.
+This protection has not been demonstrated.
+
+## Proposed Protected Configuration
+
+Directory:
+  /Library/Application Support/EllisFA01Feasibility
+
+Configuration record:
+  /Library/Application Support/EllisFA01Feasibility/configuration.json
+
+Independent authority and record pin:
+  /Library/Application Support/EllisFA01Feasibility/authority.json
+
+These paths were observed absent.
+
+The configuration must be provisioned independently of the requesting client.
+
+The requesting client must not select or replace the installation identity, provisioning authority, trusted digest pin, or executable signing policy.
+
+The configuration directory and files must have verified ownership, permissions, and parent-directory protection against the defined unprivileged attacker.
+
+No protected configuration has been created.
+
+## Signing and Notarization Gate
+
+The installed toolchain provides swiftc, codesign, and notarytool.
+
+The inspected keychain contains one valid Apple Development signing identity.
+
+No Developer ID Application signing identity was found.
+
+The selected SMAppService model requires a signed application and notarization for applications containing LaunchDaemons.
+
+Local Apple Development signing does not establish notarization readiness.
+
+Do not submit artifacts for notarization, provision credentials, install certificates, or initiate privileged registration without separately authorized procedures.
+
+Notarization eligibility and the required distribution signing path remain unresolved.
+
+## Operational Service Gate
+
+The existing privileged-daemon feasibility executable only checks SMAppService API availability and exits.
+
+It is not an operational persistent LaunchDaemon.
+
+The separate signed-XPC prototype previously demonstrated authorized access, unauthorized pre-delegate rejection, and application-level mutation denial.
+
+Those results do not demonstrate a privileged daemon using OS-protected persistent configuration.
+
+Before privileged testing, verify an appropriate daemon entry point, Mach service configuration, independent policy loading, and fail-closed startup behavior using disposable unprivileged tests.
+
+## Restart and Recovery Gate
+
+Synthetic restart recovery has demonstrated validation using an independently supplied provisioning authority, installation identifier, and SHA-256 record pin.
+
+The synthetic authority and pin originate from the test harness.
+
+Their durable OS-protected provisioning has not been implemented.
+
+The operational service must fail closed when the authority, pin, signed record, or expected installation identity is missing, malformed, or inconsistent.
+
+Restart recovery, replacement resistance, deletion resistance, and rollback resistance require separate verification.
 
 ## Preinstallation Gates
 
-1. Confirm the repository remains at the verified baseline.
-2. Confirm all proposed target paths are absent.
-3. Confirm no conflicting launchd label is registered.
-4. Confirm the exact executable and plist contents.
-5. Verify local signing and any required notarization.
-6. Verify that the chosen packaging model is supported.
-7. Define the authority-provisioning procedure independently of the requesting client.
-8. Define expected owner, group, permissions, and parent-directory protections.
-9. Define a test-specific administrator authorization boundary.
-10. Define a complete cleanup and rollback procedure.
+1. Confirm the repository remains at a verified baseline.
+2. Confirm the selected application and configuration paths remain absent.
+3. Confirm the LaunchDaemon label is not registered.
+4. Verify the exact bundled executable and LaunchDaemon plist.
+5. Verify the BundleProgram path and Mach service relationship.
+6. Verify a functional disposable daemon entry point.
+7. Resolve the required signing and notarization path.
+8. Verify executable ownership and mutation resistance for the defined attacker.
+9. Define independent persistent authority provisioning.
+10. Verify configuration ownership and mutation resistance.
+11. Define the administrator approval and SMAppService registration sequence.
+12. Define restart, identity rejection, and fail-closed acceptance tests.
+13. Define exact cleanup and rollback procedures.
+14. Obtain separate explicit authorization for privileged actions.
 
-Failure of any gate blocks installation.
+Failure of any gate blocks privileged testing.
 
 ## Proposed Acceptance Tests
 
-1. Verify actual daemon execution identity.
-2. Verify signed executable identity.
-3. Verify persistent configuration ownership and permissions.
+1. Verify actual daemon execution identity and privilege.
+2. Verify executable code-signing identity.
+3. Verify authoritative configuration ownership and permissions.
 4. Verify authorized XPC client acceptance.
 5. Verify unauthorized XPC client rejection before delegate execution.
-6. Verify unauthorized same-user configuration mutation denial.
-7. Verify unauthorized deletion and replacement denial.
-8. Verify configuration persistence across legitimate service restart.
-9. Verify fail-closed behavior for missing or invalid configuration.
-10. Verify fail-closed peer identity handling after restart.
-11. Verify service removal and complete restoration of the pretest state.
+6. Verify unauthorized configuration mutation denial.
+7. Verify unauthorized executable replacement denial.
+8. Verify unauthorized configuration deletion and replacement denial.
+9. Verify persistence across legitimate daemon restart.
+10. Verify fail-closed startup with missing or invalid authority.
+11. Verify fail-closed peer identity handling after restart.
+12. Verify complete cleanup and restoration of the pretest state.
 
-Tests must distinguish operating-system enforcement from application-level checks.
+Tests must distinguish operating-system enforcement from application-level rejection.
 
 ## Rollback and Failure Containment
 
-Stop after the first failure that invalidates the installation model or safety assumptions.
+Stop after the first failure that invalidates the selected installation model or safety assumptions.
 
-Do not attempt speculative repairs to a privileged installation.
+Do not layer speculative repairs onto a privileged installation.
 
 Never overwrite an existing application, helper, configuration directory, or LaunchDaemon.
 
 Before installation, record the exact created paths and registration state.
 
-Rollback must stop the disposable service, unregister it through the supported mechanism, remove only artifacts created by the authorized test, and verify that no service remains registered.
+Rollback must use the supported SMAppService unregistration mechanism and remove only artifacts created by the explicitly authorized test.
 
-Rollback must not delete or modify unrelated system files.
+Do not manually remove system LaunchDaemon files as a substitute for supported SMAppService unregistration.
 
-If cleanup cannot be safely established, stop and request explicit authorization for the proposed recovery action.
+Verify that the disposable daemon is no longer registered or running.
 
-Preserve the verified repository checkpoint independently of privileged system cleanup.
+If safe cleanup cannot be established, stop and request explicit authorization for recovery.
+
+Preserve the verified repository checkpoint independently of system cleanup.
 
 ## Explicit Authorization Boundary
 
-No privileged operation may occur until the packaging model, exact target paths, signing requirements, configuration authority, acceptance tests, and rollback procedure are independently reviewed.
+No privileged operation may occur until packaging, executable identity, signing, notarization, configuration provisioning, acceptance tests, and rollback are independently reviewed.
 
-A separate authorization must identify the privileged actions being approved.
+A separate authorization must identify the exact privileged actions being approved.
 
-Authorization to build disposable artifacts does not authorize installation or registration.
+Authorization for disposable compilation or local signing does not authorize installation or registration.
 
 ## Current Status
 
-- Installation plan: proposed
-- Packaging model: unresolved
-- Notarization: not performed
+- Packaging model: SMAppService bundled LaunchDaemon selected for design
+- Installation plan: reconciled with selected model
+- Developer ID signing: not available in inspected identities
+- Notarization readiness: unverified
+- Operational daemon: not implemented
 - Privileged installation: not authorized
 - Daemon registration: not authorized
 - OS-protected configuration: not established
 - Unauthorized mutation resistance: unverified
-- Restart behavior: unverified
-- Fail-closed identity handling: unverified
+- Operational restart behavior: unverified
+- Fail-closed operational identity handling: unverified
 - FA01: OPEN
 - Corridor 17: OPEN
 - G4: OPEN
