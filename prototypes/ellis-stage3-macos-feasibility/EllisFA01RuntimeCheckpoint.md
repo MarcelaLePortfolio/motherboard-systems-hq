@@ -20,6 +20,9 @@
 - The diagnostic server printed FA01_SERVER_LISTENER_ACTIVATED.
 - The diagnostic macOS unified-log query showed launchd spawning the disposable service.
 - Temporary launchd service cleanup was verified.
+- Static code-signing requirement verification passed for the authorized client and server.
+- Static code-signing requirement verification rejected the mismatched client and the authorized client tested against the server requirement.
+- Both expected static requirement failures produced explicit codesign requirement-mismatch diagnostics.
 - Repository baseline and staging checks passed.
 - No production integration or deployment occurred.
 
@@ -29,7 +32,8 @@
 - Both clients used the same signing team but different signing identifiers.
 - The unauthorized-client implementation classifies XPC errors and connection invalidation as rejection; it does not distinguish all underlying causes.
 - The diagnostic log excerpt showed launchd service activity but did not expose an explicit code-signing requirement failure or identity-mismatch rejection.
-- The exact OS-level rejection cause therefore remains unverified.
+- Static codesign requirement checks demonstrate that the identities are distinguishable under the specified requirements; they do not independently prove the cause of runtime XPC rejection.
+- The exact OS-level runtime rejection cause therefore remains unverified.
 - Mutation denial was implemented in service logic, not demonstrated through OS-protected configuration.
 - Persistent configuration protection, unauthorized filesystem mutation resistance, restart behavior, and fail-closed identity handling remain unverified.
 - These results do not establish production readiness.
@@ -44,10 +48,10 @@ macOS-enforced trust isolation: INCOMPLETE
 
 ## Next investigation
 
-Do not repeat the same broad unified-log diagnostic as proof of code-signing enforcement.
+Use the verified static signing-requirement results as a control for a runtime diagnostic that distinguishes identity mismatch from generic XPC connection failure.
 
-Identify a controlled diagnostic capable of distinguishing a code-signing identity mismatch from generic XPC connection invalidation. Establish a positive control that proves the diagnostic can detect the expected enforcement signal before relying on a negative result.
+Do not repeat the same broad unified-log query as proof of runtime enforcement.
 
-After identity enforcement is established, investigate independently protected configuration, unauthorized mutation resistance, and fail-closed behavior.
+After runtime identity enforcement is established, investigate independently protected configuration, unauthorized mutation resistance, restart behavior, and fail-closed identity handling.
 
 Do not advance governance gates based on this checkpoint alone.
