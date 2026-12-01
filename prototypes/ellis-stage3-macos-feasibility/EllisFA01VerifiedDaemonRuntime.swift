@@ -15,6 +15,9 @@ import CryptoKit
  Until that independent source exists, startup deliberately fails closed
  before constructing or activating an XPC listener.
 
+ The signed provisioning record uses deterministic JSON key ordering
+ through JSONEncoder.OutputFormatting.sortedKeys.
+
  This does not establish OS-protected storage, privileged execution,
  notarization, registration, or production trust isolation.
 */
@@ -63,6 +66,16 @@ private enum VerificationError: Error {
     case digestMismatch
 }
 
+private enum CanonicalProvisioningEncoding {
+    static func encode(
+        _ record: ProvisioningRecord
+    ) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(record)
+    }
+}
+
 private enum Verification {
     static let recordPath =
         "/Library/Application Support/EllisFA01Feasibility/configuration.json"
@@ -84,7 +97,9 @@ private enum Verification {
             throw VerificationError.installationMismatch
         }
 
-        let canonical = try JSONEncoder().encode(envelope.record)
+        let canonical = try CanonicalProvisioningEncoding.encode(
+            envelope.record
+        )
 
         guard let signature = try? P256.Signing.ECDSASignature(
             derRepresentation: envelope.signatureDER
