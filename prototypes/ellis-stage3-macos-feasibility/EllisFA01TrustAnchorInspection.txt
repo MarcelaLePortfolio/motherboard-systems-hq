@@ -1,0 +1,16 @@
+ELLIS STAGE 3 / CORRIDOR 17 / FA01
+NATIVE VERIFIER TRUST-ANCHOR INSPECTION
+
+Scope: isolated, nonproduction, read-only investigation.
+No live authentication, credential enrollment, SQLite integration,
+deployment, or advancement of G4/G5.
+
+Inspection questions:
+1. Who independently controls the verifier trust anchor?
+2. What binds the signing identity to the authorized installation?
+3. How is caller-supplied trust configuration rejected?
+4. What prevents an ad-hoc or unrelated signed executable from qualifying?
+5. What evidence is required before operational authority can be established?
+
+This file records inspection scope only.
+It is not a trust anchor or an authorization artifact.
