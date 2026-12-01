@@ -4,11 +4,16 @@ import CryptoKit
 /*
  Ellis Stage 3 / Corridor 17 / FA01
 
- Disposable, unprivileged, cryptographically verified daemon prototype.
+ Disposable, unprivileged daemon prototype.
 
- Trusted inputs are supplied independently through command-line arguments
- by the disposable test harness. The requesting XPC client cannot supply
- or modify the authority, installation identifier, or digest pin.
+ The bundled LaunchDaemon invokes this executable without arguments.
+
+ Trusted authority, installation identity, and digest pin must originate
+ from an independently established trust source. No such source is
+ provisioned by this prototype.
+
+ Until that independent source exists, startup deliberately fails closed
+ before constructing or activating an XPC listener.
 
  This does not establish OS-protected storage, privileged execution,
  notarization, registration, or production trust isolation.
@@ -36,36 +41,35 @@ private struct SignedEnvelope: Codable {
     let signatureDER: Data
 }
 
+private struct IndependentTrustInputs {
+    let authority: P256.Signing.PublicKey
+    let installationID: String
+    let canonicalDigest: Data
+}
+
+private enum TrustSourceError: Error {
+    case notProvisioned
+}
+
+private enum IndependentTrustSource {
+    static func load() throws -> IndependentTrustInputs {
+        throw TrustSourceError.notProvisioned
+    }
+}
+
 private enum VerificationError: Error {
-    case invalidArguments
-    case invalidAuthority
-    case invalidDigest
-    case invalidRecord
     case invalidSignature
     case installationMismatch
     case digestMismatch
 }
 
 private enum Verification {
+    static let recordPath =
+        "/Library/Application Support/EllisFA01Feasibility/configuration.json"
+
     static func load(
-        recordPath: String,
-        authorityHex: String,
-        installationID: String,
-        digestHex: String
+        trust: IndependentTrustInputs
     ) throws -> ProvisioningRecord {
-        guard !installationID.isEmpty,
-              let authorityData = Data(hex: authorityHex),
-              let authority = try? P256.Signing.PublicKey(
-                  rawRepresentation: authorityData
-              ) else {
-            throw VerificationError.invalidAuthority
-        }
-
-        guard let pinnedDigest = Data(hex: digestHex),
-              pinnedDigest.count == 32 else {
-            throw VerificationError.invalidDigest
-        }
-
         let data = try Data(
             contentsOf: URL(fileURLWithPath: recordPath)
         )
@@ -75,8 +79,8 @@ private enum Verification {
             from: data
         )
 
-        guard envelope.record.installationID == installationID,
-              !envelope.record.permittedOperation.isEmpty else {
+        guard envelope.record.installationID == trust.installationID,
+              envelope.record.permittedOperation == "validate" else {
             throw VerificationError.installationMismatch
         }
 
@@ -85,51 +89,19 @@ private enum Verification {
         guard let signature = try? P256.Signing.ECDSASignature(
             derRepresentation: envelope.signatureDER
         ),
-        authority.isValidSignature(
+        trust.authority.isValidSignature(
             signature,
             for: canonical
         ) else {
             throw VerificationError.invalidSignature
         }
 
-        let actualDigest = Data(SHA256.hash(data: canonical))
-
-        guard actualDigest == pinnedDigest else {
+        guard Data(SHA256.hash(data: canonical)) ==
+                trust.canonicalDigest else {
             throw VerificationError.digestMismatch
         }
 
         return envelope.record
-    }
-}
-
-private extension Data {
-    init?(hex: String) {
-        guard hex.count.isMultiple(of: 2),
-              !hex.isEmpty,
-              hex.unicodeScalars.allSatisfy({
-                  CharacterSet(charactersIn: "0123456789abcdef")
-                      .contains($0)
-              }) else {
-            return nil
-        }
-
-        var bytes = [UInt8]()
-        bytes.reserveCapacity(hex.count / 2)
-
-        var index = hex.startIndex
-
-        while index < hex.endIndex {
-            let next = hex.index(index, offsetBy: 2)
-
-            guard let byte = UInt8(hex[index..<next], radix: 16) else {
-                return nil
-            }
-
-            bytes.append(byte)
-            index = next
-        }
-
-        self = Data(bytes)
     }
 }
 
@@ -187,8 +159,7 @@ private final class VerifiedDelegate:
 @main
 struct EllisFA01VerifiedDaemonRuntime {
     static func main() {
-        guard CommandLine.arguments.count == 6,
-              CommandLine.arguments[1] == "server" else {
+        guard CommandLine.arguments.count == 1 else {
             print("FA01_VERIFIED_DAEMON_USAGE_ERROR")
             exit(2)
         }
@@ -196,12 +167,8 @@ struct EllisFA01VerifiedDaemonRuntime {
         let record: ProvisioningRecord
 
         do {
-            record = try Verification.load(
-                recordPath: CommandLine.arguments[2],
-                authorityHex: CommandLine.arguments[3],
-                installationID: CommandLine.arguments[4],
-                digestHex: CommandLine.arguments[5]
-            )
+            let trust = try IndependentTrustSource.load()
+            record = try Verification.load(trust: trust)
         } catch {
             print("FA01_VERIFIED_DAEMON_FAIL_CLOSED")
             exit(1)
