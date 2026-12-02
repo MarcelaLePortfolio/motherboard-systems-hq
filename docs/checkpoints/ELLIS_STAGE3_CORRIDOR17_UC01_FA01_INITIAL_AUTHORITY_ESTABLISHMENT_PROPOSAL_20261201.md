@@ -101,7 +101,9 @@ unresolved.
 Synthetic verification and disposable runtime acceptance evidence do not
 establish initial bootstrap authority or an operational trusted boundary.
 
-FA01=UNRESOLVED
+FA01_ARCHITECTURAL_SELECTION=APPROVED_FOR_OWNER_ATTESTED_NONPRODUCTION
+FA01_FIRST_USE_REFINEMENT=APPROVED
+FA01_TECHNICAL_CLOSURE=OPEN
 FA02=UNRESOLVED
 FA03=UNRESOLVED
 FA04=UNRESOLVED
@@ -291,13 +293,24 @@ FA01-D6: Define first-acceptance auditability and single-use enforcement.
 
 FA01-D7: Define revocation, withdrawal, and noncircular recovery.
 
-FA01-D8: Determine the applicable assurance classification and limitations.
+FA01-D8: The approved architectural assurance classification is
+OWNER_ATTESTED_NONPRODUCTION for isolated personal-use nonproduction only.
+Its limitations remain binding: no independently verified human identity,
+independent enrollment provenance, independent architectural review, or
+operational approval is implied. Technical enforcement remains unresolved.
 
 FA01-D9: Resolve governing technical-contract precedence and review requirements.
 
-FA01-D10: Obtain the appropriate architectural approval before implementation.
+FA01-D10: Preserve the recorded FA01 first-use architectural selection
+approved in the committed December 1 reconciliation. Separately determine
+and obtain any further architectural review or approval required by governing
+contracts before implementation; no technical or operational approval is granted.
 
-All ten decisions remain open.
+The architectural selection and assurance classification recorded in
+FA01-D8 and FA01-D10 are already approved for the narrowly bounded
+owner-attested personal-use pathway. They are not reopened by this proposal.
+All remaining technical, provenance, verification, source-precedence,
+review, and authorization dependencies remain open.
 
 ## 11. Required Review Evidence
 
@@ -339,6 +352,8 @@ Unresolved authority must fail closed.
 ## 13. Decision Disposition
 
 FA01_INITIAL_AUTHORITY_PROPOSAL=PREPARED_FOR_REVIEW
+FA01_ARCHITECTURAL_SELECTION=APPROVED_FOR_OWNER_ATTESTED_NONPRODUCTION
+FA01_FIRST_USE_REFINEMENT=APPROVED
 FA01_INITIAL_AUTHORITY_SOURCE=UNRESOLVED
 FA01_INITIAL_TRUST_ANCHOR=NOT_ESTABLISHED
 FA01_TECHNICAL_APPROVAL=NOT_GRANTED
