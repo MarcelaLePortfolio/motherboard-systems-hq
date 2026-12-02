@@ -277,7 +277,251 @@ A future authorization request must identify:
 
 This document does not satisfy that authorization gate.
 
-## 13. Current Status
+## 13. Privileged Acceptance-Test Specification
+
+### 13.1 Classification and Baseline
+
+This section defines acceptance criteria for a future, separately
+authorized privileged test. It does not authorize implementation,
+installation, registration, administrator approval, signing,
+notarization, provisioning, privileged operations, or deployment.
+
+Published design checkpoint:
+- Repository: motherboard-systems-hq-clean
+- Branch: feature/support-source-references-runtime
+- Baseline: 6382b3627
+- Architecture: SMAppService bundled LaunchDaemon
+- Executable: Contents/MacOS/FA01VerifiedDaemonRuntime
+- LaunchDaemon label: com.ellis.fa01.feasibility
+- Mach service: com.ellis.fa01.feasibility
+
+The historical engineering baseline in Section 2 is retained as
+historical evidence. The published checkpoint above governs this
+documentation update.
+
+The existing fail-closed production implementation and disposable
+client signing requirement must remain unchanged until separately
+authorized implementation work.
+
+### 13.2 Gate A — Protected Installation Boundary
+
+Candidate application location:
+  /Library/PrivilegedHelperTools/EllisFA01Feasibility.app
+
+This is a design candidate, not an approved installation location.
+
+The previously proposed /Applications location is not an accepted
+protection boundary based solely on its observed ownership and mode:
+root:admin, 0775, with the inspected user belonging to admin.
+
+Before execution, the acceptance procedure must identify:
+- Exact application and executable paths
+- Every relevant parent directory
+- Owner, group, mode, ACLs, flags, and symlink state
+- Directory replacement and rename capabilities
+- Hard-link and path-redirection risks where applicable
+- Defined attacker identity and effective group membership
+- Actual daemon execution identity
+- Exact proposed ownership and permission policy
+
+PASS requires demonstrated resistance to unauthorized modification,
+rename, deletion, replacement, and path redirection throughout the
+relevant executable and bundle path.
+
+FAIL occurs if the defined attacker can replace or redirect any
+authoritative executable component.
+
+Metadata inspection alone is not an OS-enforcement PASS.
+
+### 13.3 Gate B — Signing and Notarization
+
+Required evidence:
+- Approved distribution signing identity
+- Verified signatures of the application and nested executable
+- Consistent designated requirements and expected Team ID
+- Successful notarization for the selected application bundle
+- Applicable notarization ticket and assessment evidence
+- Verified signing requirements for permitted XPC clients
+
+The previously observed Apple Development identity does not establish
+Developer ID distribution readiness.
+
+PASS requires independently verified signing and notarization
+evidence for the exact tested artifact.
+
+FAIL occurs on missing, invalid, inconsistent, or unapproved signing
+or notarization evidence.
+
+No certificate installation, credential provisioning, signing, or
+notarization is authorized by this document.
+
+### 13.4 Gate C — SMAppService Runtime Compatibility
+
+The selected model remains a bundled LaunchDaemon registered through
+SMAppService. Manual installation into /Library/LaunchDaemons and
+legacy launchctl bootstrap are excluded.
+
+Future authorized evidence must establish:
+- The exact installed application location
+- The bundled LaunchDaemon plist and BundleProgram relationship
+- Successful SMAppService registration
+- Required administrator approval
+- Actual daemon launch and execution identity
+- Expected Mach service availability
+- Correct behavior after reboot and before user login, where required
+- Supported unregistration and post-unregistration service state
+
+Registration, approval, activation, and boot-time availability must
+be recorded as separate observations.
+
+PASS requires successful operation from the selected location across
+the approved lifecycle, including required boot-time behavior.
+
+FAIL occurs if the selected location cannot satisfy the lifecycle.
+
+Disposable bundle construction and SDK-header inspection establish
+static packaging compatibility only. They cannot satisfy this gate.
+
+### 13.5 Gate D — Independent Persistent Trust
+
+The trusted authority public key, installation identity, and
+canonical SHA-256 record digest must be established independently
+of the requesting client and signed provisioning envelope.
+
+Candidate persistent paths:
+  /Library/Application Support/EllisFA01Feasibility/configuration.json
+  /Library/Application Support/EllisFA01Feasibility/authority.json
+
+Required future evidence:
+- Approved independent provisioning principal and method
+- Fixed, protected trust-material paths
+- Verified ownership, permissions, ACLs, flags, and parent paths
+- Verified authority public key and installation identity
+- Verified canonical digest pin
+- Valid signed-envelope acceptance
+- Missing-authority rejection
+- Substituted-authority rejection
+- Installation-identity mismatch rejection
+- Digest mismatch rejection
+- Malformed-record and forged-signature rejection
+- Unauthorized-operation rejection
+- Fail-closed behavior before XPC listener activation
+- Persistence of valid trust after restart
+- Continued rejection of invalid trust after restart
+
+PASS requires independently provisioned trust and successful
+positive and negative acceptance tests.
+
+FAIL occurs if caller-controlled data can establish or replace
+authoritative trust, or if invalid trust permits listener activation.
+
+IndependentTrustSource.load() must remain fail-closed until a
+separately authorized production implementation.
+
+### 13.6 Gate E — OS-Enforced Replacement Resistance
+
+The future acceptance procedure must define the unprivileged
+attacker's identity, groups, filesystem capabilities, and attempted
+mutations before execution.
+
+Test targets must include:
+- Application bundle and enclosing directories
+- Bundled daemon executable
+- Bundled LaunchDaemon plist
+- Protected configuration record
+- Independent authority material
+- Relevant parent-directory replacement paths
+
+Record each attempted mutation, its exact target, process identity,
+operating-system result, and post-attempt integrity verification.
+
+PASS requires demonstrated OS-level denial of unauthorized mutation
+and replacement under the defined attacker model.
+
+FAIL occurs if any required protected target can be altered,
+replaced, removed, or redirected by the attacker.
+
+Application-level rejection, signature validation, and filesystem
+metadata inspection are not substitutes for OS-enforced denial.
+
+### 13.7 Gate F — Rollback and Recovery
+
+Before any future execution:
+- Inventory every intended system path and existing artifact
+- Stop if a target is already present without an approved plan
+- Record service registration and running state
+- Define exact test-created artifacts and their ownership
+- Approve supported SMAppService unregistration
+- Approve cleanup limited to test-created artifacts
+- Define recovery for interrupted registration or cleanup
+- Define post-cleanup integrity and service-state checks
+
+PASS requires verified unregistration, service termination,
+authorized artifact cleanup, and preservation of preexisting state.
+
+FAIL occurs if cleanup is incomplete, unauthorized artifacts are
+affected, or the original state cannot be verified.
+
+Do not substitute manual LaunchDaemon deletion for supported
+SMAppService unregistration.
+
+If safe rollback cannot be established, stop and obtain separate
+recovery authorization.
+
+### 13.8 Evidence and Decision Record
+
+For every gate, the future test record must include:
+- Gate identifier and exact acceptance criterion
+- Authorized test scope and execution identity
+- Baseline commit and relevant artifact hashes
+- Exact paths and expected preconditions
+- Commands or procedures approved before execution
+- Observed result and supporting evidence
+- PASS, FAIL, BLOCKED, or NOT_TESTED classification
+- Cleanup outcome and remaining artifacts
+
+Do not report a gate as PASS from assumptions, static packaging
+tests, or evidence belonging to another gate.
+
+All mandatory gates must PASS before macOS-enforced trust isolation
+can be considered established.
+
+### 13.9 Mandatory Stop Conditions
+
+Stop immediately if:
+- The repository baseline or worktree preservation check fails
+- A target path or service registration unexpectedly exists
+- The signing identity or notarization evidence is inadequate
+- The defined attacker or ownership boundary is unresolved
+- Independent provisioning authority is not approved
+- An OS-level protection assumption fails
+- A procedure requires an unapproved privileged action
+- Rollback safety cannot be established
+- Failure evidence does not support the next action
+
+Preserve the three-consecutive-failed-builds-per-hypothesis rule.
+Revert to the last known stable baseline when required rather than
+layering speculative fixes.
+
+A future privileged-execution authorization must separately identify
+all exact paths, identities, provisioning steps, registration steps,
+acceptance procedures, rollback actions, and recovery boundaries.
+
+### 13.10 Design-Only Outcome
+
+STATIC_PROTECTED_LOCATION_PROBE=PASSED
+ALTERNATIVE_LOCATION_RUNTIME_COMPATIBILITY=UNVERIFIED
+SIGNING_AND_NOTARIZATION=UNRESOLVED
+INDEPENDENT_PERSISTENT_TRUST=NOT_PROVISIONED
+OS_ENFORCED_REPLACEMENT_RESISTANCE=NOT_ESTABLISHED
+PRIVILEGED_ACCEPTANCE_TESTS=NOT_AUTHORIZED
+MACOS_ENFORCED_TRUST_ISOLATION=OPEN
+CORRIDOR_17=OPEN
+STAGE_3=OPEN
+
+---
+
+## 14. Current Status
 
 DISPOSABLE_LOADER_OWNERSHIP_HARDENING=VALIDATED
 DISPOSABLE_LOADER_ASSERTIONS=13_PASSED
