@@ -51,7 +51,8 @@ enum DisposableLoader {
 
     static func readRegularFile(
         directoryFD: Int32,
-        name: String
+        name: String,
+        expectedOwner: uid_t
     ) throws -> Data {
         guard !name.isEmpty,
               name != ".",
@@ -82,6 +83,7 @@ enum DisposableLoader {
         }
 
         guard (metadata.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG),
+              metadata.st_uid == expectedOwner,
               metadata.st_nlink == 1,
               metadata.st_size >= 0,
               metadata.st_size <= 65536,
@@ -151,12 +153,14 @@ enum DisposableLoader {
 
         let authorityData = try readRegularFile(
             directoryFD: fd,
-            name: "authority.json"
+            name: "authority.json",
+            expectedOwner: expectedOwner
         )
 
         let envelopeData = try readRegularFile(
             directoryFD: fd,
-            name: "configuration.json"
+            name: "configuration.json",
+            expectedOwner: expectedOwner
         )
 
         let authority: Authority
@@ -311,6 +315,40 @@ struct DisposableProtectedConfigurationLoaderTests {
 
         try load()
         pass("independently supplied disposable trust accepted")
+
+        reject(.unsafeMetadata, "authority file owner mismatch rejected") {
+            let fd = open(
+                directory.path,
+                O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
+            )
+            guard fd >= 0 else {
+                fatalError("FAIL: owner mismatch setup")
+            }
+            defer { close(fd) }
+
+            _ = try DisposableLoader.readRegularFile(
+                directoryFD: fd,
+                name: "authority.json",
+                expectedOwner: getuid() == 0 ? 1 : 0
+            )
+        }
+
+        reject(.unsafeMetadata, "configuration file owner mismatch rejected") {
+            let fd = open(
+                directory.path,
+                O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
+            )
+            guard fd >= 0 else {
+                fatalError("FAIL: owner mismatch setup")
+            }
+            defer { close(fd) }
+
+            _ = try DisposableLoader.readRegularFile(
+                directoryFD: fd,
+                name: "configuration.json",
+                expectedOwner: getuid() == 0 ? 1 : 0
+            )
+        }
 
         let forged = Envelope(
             record: record,
