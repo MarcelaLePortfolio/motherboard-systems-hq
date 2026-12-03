@@ -297,3 +297,44 @@ This proposal must be reviewed alongside:
 The existing Milestone 11 registration and audit schema proposal remains separate and unchanged.
 
 This document records a proposed administrative authority design, not an approved security mechanism or permission to implement it.
+
+
+## Subsequent Owner-Authorized Governance Precedence — 2026-12-03
+
+A subsequent owner-authorized governance decision establishes
+OWNER_ESTABLISHED_FIRST_SETUP and adopts OWNER_ATTESTED_NONPRODUCTION
+for isolated single-owner personal-use nonproduction initial
+owner eligibility.
+
+Controlling source-of-truth reconciliation:
+
+docs/governance/ELLIS_UC01_PERSONAL_OWNER_AUTHORITY_SOURCE_OF_TRUTH.md
+
+The corresponding owner-authorized decision is:
+
+docs/governance/ELLIS_UC01_PERSONAL_INITIAL_OWNER_AUTHORITY_DECISION.md
+
+For this bounded initial ownership question, independent real-world
+identity proofing and a second human administrator are not required.
+
+Earlier conflicting identity-provenance requirements remain applicable
+to their original pathways but do not supersede this specific
+personal-use ownership exception.
+
+This appendix records governance-policy precedence only. It does not
+authorize credential enrollment, implementation, trusted-key
+publication, operational activation, or production deployment.
+
+Independent architectural review, technical trust verification,
+candidate-independent bootstrap enforcement, credential-purpose
+separation, and fail-closed requirements remain applicable.
+
+FA01 technical closure remains OPEN.
+FA02 technical enrollment approval remains NOT_GRANTED.
+FA03 and FA04 remain UNRESOLVED.
+G4 remains OPEN.
+G5 remains UNSATISFIED.
+Corridor 17 remains OPEN.
+
+Recovery, stolen-device handling, hardware replacement, and
+compromised-credential recovery remain deferred from the MVP.
