@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+"http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.ellis.fa01.smoketest.daemon</string>
+
+    <key>Program</key>
+    <string>/Library/PrivilegedHelperTools/FA01SmokeTestDaemon</string>
+
+    <key>MachServices</key>
+    <dict>
+        <key>com.ellis.fa01.smoketest.mach</key>
+        <true/>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/private/var/log/com.ellis.fa01.smoketest.daemon/stdout.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>KeepAlive</key>
+    <false/>
+</dict>
+</plist>
